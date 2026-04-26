@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NASHMI – Captain</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:Arial,sans-serif;background:#0a0a0a;color:#fff;min-height:100vh}
+
+  .screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
+  .screen.active{display:flex}
+  #screen-map{justify-content:flex-start;padding:0}
+
+  .card{background:#111;border:1px solid #222;border-radius:14px;padding:28px 22px;width:100%;max-width:440px}
+  .logo{text-align:center;font-size:24px;font-weight:900;color:#c9a227;letter-spacing:4px;margin-bottom:4px}
+  .sub{text-align:center;font-size:13px;color:#888;margin-bottom:22px}
+  .lbl{display:block;font-size:12px;color:#888;margin-top:14px;margin-bottom:4px}
+  input[type=text],input[type=password],input[type=number]{
+    width:100%;padding:10px 12px;background:#1a1a1a;border:1px solid #333;
+    border-radius:8px;color:#fff;font-size:14px;outline:none;font-family:inherit}
+  input:focus{border-color:#c9a227}
+  .btn{display:block;width:100%;margin-top:18px;padding:12px;background:#c9a227;
+    color:#000;font-weight:bold;font-size:15px;border:none;border-radius:10px;cursor:pointer;font-family:inherit}
+  .btn:hover{background:#e0b830}
+  .btn-link{background:transparent;color:#c9a227;font-size:13px;margin-top:14px;padding:6px;cursor:pointer;border:none;width:100%}
+  .btn-test{background:#3b82f6;color:#fff;margin-top:8px}
+  .err{color:#ef4444;font-size:12px;margin-top:8px;text-align:center;display:none}
+  .sec-title{font-size:11px;color:#888;margin-top:18px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+
+  .ulabel{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#1a1a1a;border:1px dashed #444;border-radius:10px;padding:14px;
+    cursor:pointer;transition:border-color .2s;text-align:center;gap:5px;margin-bottom:8px}
+  .ulabel:hover{border-color:#c9a227}
+  .ulabel.done{border-color:#22c55e}
+  .ulabel .uico{font-size:20px}
+  .ulabel .utxt{font-size:12px;color:#aaa}
+  .ulabel.done .utxt{color:#22c55e}
+  .ulabel img{max-height:70px;border-radius:6px;object-fit:cover;width:100%}
+  input[type=file]{display:none}
+  .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+  .vslot{background:#1a1a1a;border:1px dashed #444;border-radius:8px;aspect-ratio:1;
+    overflow:hidden;transition:border-color .2s;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .vslot:hover{border-color:#c9a227}
+  .vslot.done{border-color:#22c55e}
+  .vslot label{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer;font-size:11px;color:#666;gap:4px}
+  .vslot img{width:100%;height:100%;object-fit:cover}
+
+  #map-header{background:#111;padding:10px 14px;display:flex;align-items:center;
+    gap:10px;border-bottom:1px solid #222;flex-wrap:wrap;width:100%}
+  .logo-sm{font-size:15px;font-weight:900;color:#c9a227;letter-spacing:3px}
+  #status-btn{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:bold;
+    border:1px solid #555;background:#1a1a1a;color:#888;cursor:pointer;font-family:inherit}
+  #status-btn.online{border-color:#22c55e;background:#14532d;color:#22c55e}
+  #gps-btn{padding:6px 12px;border-radius:20px;font-size:13px;border:1px solid #c9a227;background:#1a1a1a;color:#c9a227;cursor:pointer;font-family:inherit}
+  #driver-lbl{font-size:13px;color:#aaa;margin-right:auto}
+  #logout-btn{padding:6px 12px;border-radius:20px;font-size:12px;border:1px solid #ef4444;background:transparent;color:#ef4444;cursor:pointer;font-family:inherit}
+  #map-area{flex:1;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+  #gps-info{font-size:13px;color:#22c55e;background:#14532d33;border:1px solid #22c55e44;border-radius:8px;padding:8px 14px;display:none}
+  #rides-section{width:100%}
+  .rides-title{font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+  .ride-card{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .ride-info{flex:1;font-size:13px}
+  .ride-from{color:#c9a227;font-weight:600;font-size:12px}
+  .ride-to{color:#aaa;font-size:12px;margin-top:2px}
+  .ride-dist{color:#666;font-size:11px;margin-top:2px}
+  .accept-btn{padding:7px 14px;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);border-radius:8px;color:#22c55e;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .accept-btn:hover{background:rgba(34,197,94,0.22)}
+  #no-rides{text-align:center;color:#555;font-size:13px;padding:20px 0}
+  #my-ride-section{width:100%;margin-bottom:4px}
+  .my-ride-card{background:#0f2a1a;border:1px solid rgba(34,197,94,0.35);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .end-btn{padding:8px 16px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);border-radius:8px;color:#ef4444;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .end-btn:hover{background:rgba(239,68,68,0.22)}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN / REGISTER ═══ -->
+<div class="screen active" id="screen-login">
+  <div class="card">
+    <div class="logo">NASHMI</div>
+    <div class="sub" id="auth-sub">دخول الكابتن</div>
+
+    <div id="reg-name-wrap" style="display:none">
+      <span class="lbl">الاسم الكامل</span>
+      <input type="text" id="f-name" placeholder="أدخل اسمك">
+    </div>
+    <span class="lbl">رقم الهاتف</span>
+    <input type="text" id="f-phone" placeholder="07xxxxxxxx" maxlength="10">
+    <span class="lbl">كلمة المرور</span>
+    <input type="password" id="f-pass" placeholder="••••••••">
+
+    <p class="err" id="auth-err"></p>
+
+    <button class="btn" id="auth-btn">تسجيل الدخول</button>
+    <button class="btn-link" id="auth-toggle">ليس لديك حساب؟ سجّل الآن</button>
+
+    <button class="btn btn-test" id="approve-btn">🛠 Approve Driver (test)</button>
+  </div>
+</div>
+
+<!-- ═══ UPLOAD ═══ -->
+<div class="screen" id="screen-upload">
+  <div class="card" style="max-width:460px">
+    <div class="logo" style="font-size:18px">📋 رفع البيانات</div>
+    <div class="sub">أكمل الملف الشخصي للكابتن</div>
+
+    <div class="sec-title">المستندات</div>
+
+    <label class="ulabel" id="lbl-license" for="fi-license">
+      <span class="uico">🪪</span><span class="utxt">رخصة القيادة</span>
+    </label>
+    <input type="file" id="fi-license" accept="image/*">
+
+    <label class="ulabel" id="lbl-criminal" for="fi-criminal">
+      <span class="uico">📄</span><span class="utxt">عدم المحكومية</span>
+    </label>
+    <input type="file" id="fi-criminal" accept="image/*">
+
+    <div class="sec-title">سنة صنع المركبة</div>
+    <input type="number" id="f-year" placeholder="مثال: 2022" min="2000" max="2099">
+
+    <div class="sec-title">رقم الهاتف أو alias</div>
+    <input type="text" id="f-alias" placeholder="alias / phone">
+
+    <div class="sec-title">صور المركبة (6 صور)</div>
+    <div class="vgrid" id="vgrid"></div>
+    <p style="font-size:11px;color:#555;margin-top:6px;text-align:center" id="v-lbl">0 / 6</p>
+
+    <p class="err" id="up-err"></p>
+    <button class="btn" id="save-btn">حفظ ← تسجيل الخروج</button>
+  </div>
+</div>
+
+<!-- ═══ MAP ═══ -->
+<div class="screen" id="screen-map">
+  <div id="map-header">
+    <span class="logo-sm">NASHMI</span>
+    <button id="status-btn">⚫ Offline</button>
+    <button id="gps-btn">📍 GPS</button>
+    <span id="driver-lbl"></span>
+    <button id="logout-btn">خروج</button>
+  </div>
+  <div id="map-area">
+    <div id="gps-info"></div>
+    <div id="my-ride-section" style="display:none">
+      <div class="rides-title">🟢 رحلتك الحالية</div>
+      <div id="my-ride-card"></div>
+    </div>
+    <div id="rides-section">
+      <div class="rides-title">🚖 الرحلات المتاحة</div>
+      <div id="rides-list"><div id="no-rides">لا توجد رحلات متاحة حالياً</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ STORAGE KEYS ══ */
+const SK_DRV = "nm_drivers";   // { phone: { name, phone, pass, verified, status, profile } }
+const SK_SES = "nm_session";   // { phone }
+
+/* ══ STATE ══ */
+let mode = "login";            // "login" | "register"
+let curPhone = null;
+let online = false;
+const vDone = new Array(6).fill(false);
+const vData = new Array(6).fill(null);
+const vLabels = ["أمام","خلف","يمين","يسار","داخل","لوحة"];
+
+/* ══ HELPERS ══ */
+const g = id => document.getElementById(id);
+function ls_get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch{ return null; } }
+function ls_set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+function showErr(el,msg){ el.textContent = msg; el.style.display = "block"; }
+function go(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  g(id).classList.add("active");
+}
+
+/* ══ BOOT ══ */
+window.addEventListener("DOMContentLoaded", () => {
+  buildGrid();
+  bindDoc("fi-license",  "lbl-license",  "رخصة القيادة");
+  bindDoc("fi-criminal", "lbl-criminal", "عدم المحكومية");
+
+  g("auth-btn").addEventListener("click", onAuth);
+  g("auth-toggle").addEventListener("click", toggleAuth);
+  g("approve-btn").addEventListener("click", approveTest);
+  g("save-btn").addEventListener("click", submitUpload);
+  g("status-btn").addEventListener("click", toggleOnline);
+  g("gps-btn").addEventListener("click", askGps);
+  g("logout-btn").addEventListener("click", doLogout);
+
+  refreshAuthUI();
+
+  // restore session if any
+  const ses = ls_get(SK_SES);
+  if (ses && ses.phone){
+    const db = ls_get(SK_DRV) || {};
+    const acc = db[ses.phone];
+    if (acc){
+      curPhone = acc.phone;
+      routeAfterAuth(acc, /*silent*/true);
+    }
+  }
+});
+
+/* ══ AUTH UI ══ */
+function refreshAuthUI(){
+  const isReg = mode === "register";
+  g("reg-name-wrap").style.display = isReg ? "block" : "none";
+  g("auth-sub").textContent = isReg ? "إنشاء حساب جديد" : "دخول الكابتن";
+  g("auth-btn").textContent = isReg ? "تسجيل" : "تسجيل الدخول";
+  g("auth-toggle").textContent = isReg ? "لديك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ سجّل الآن";
+  g("auth-err").style.display = "none";
+}
+function toggleAuth(){
+  mode = (mode === "login") ? "register" : "login";
+  refreshAuthUI();
+}
+
+/* ══ AUTH ACTION ══ */
+async function onAuth(){
+  const phone = g("f-phone").value.trim();
+  const pass  = g("f-pass").value.trim();
+  const err   = g("auth-err");
+  err.style.display = "none";
+
+  if (!/^07\d{8}$/.test(phone)){ showErr(err,"رقم الهاتف غير صحيح (07xxxxxxxx)"); return; }
+  if (!pass){ showErr(err,"كلمة المرور مطلوبة"); return; }
+
+  if (mode === "register"){
+    const name = g("f-name").value.trim();
+    if (!name){ showErr(err,"الاسم مطلوب"); return; }
+
+    try {
+      const res = await fetch("register-driver", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ name, phone, password: pass, verified: false, status: "pending" })
+      });
+      const data = await res.json();
+      if (data.error){ showErr(err, data.error); return; }
+      curPhone = phone;
+      ls_set(SK_SES, { phone, id: data.driver.id });
+      resetUploadUI();
+      go("screen-upload");
+    } catch(e){
+      showErr(err, "تعذّر الاتصال بالسيرفر");
+    }
+    return;
+  }
+
+  // login via API
+  try {
+    const res = await fetch("login-driver", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ phone, password: pass })
+    });
+    const data = await res.json();
+
+    if (data.error){ showErr(err, "بيانات خاطئة"); return; }
+
+    curPhone = phone;
+    ls_set(SK_SES, { phone, id: data.id });
+    routeAfterAuth(data, false);
+  } catch(e){
+    showErr(err, "تعذّر الاتصال بالسيرفر");
+  }
+}
+
+function routeAfterAuth(acc, silent){
+  // 1) verified=false → upload page
+  if (!acc.verified){
+    resetUploadUI();
+    go("screen-upload");
+    return;
+  }
+  // 2) status=pending → alert + stay on login
+  if (acc.status === "pending"){
+    if (!silent) alert("⏳ حسابك قيد المراجعة من الإدارة");
+    // logout from session so they can't proceed
+    ls_set(SK_SES, null);
+    curPhone = null;
+    go("screen-login");
+    return;
+  }
+  // 3) status=approved → map
+  if (acc.status === "approved"){
+    g("driver-lbl").textContent = acc.name;
+    go("screen-map");
+    return;
+  }
+  // fallback
+  go("screen-login");
+}
+
+function doLogout(){
+  online = false;
+  curPhone = null;
+  ls_set(SK_SES, null);
+  g("f-name").value = "";
+  g("f-phone").value = "";
+  g("f-pass").value = "";
+  g("status-btn").textContent = "⚫ Offline";
+  g("status-btn").className = "";
+  g("status-btn").id = "status-btn";
+  g("gps-info").style.display = "none";
+  resetUploadUI();
+  mode = "login";
+  refreshAuthUI();
+  go("screen-login");
+}
+
+/* ══ DOC UPLOADS (label + FileReader, no reload) ══ */
+function bindDoc(inpId, lblId, name){
+  const inp = g(inpId);
+  inp.addEventListener("change", function(){
+    if (!this.files || !this.files.length) return;
+    const fr = new FileReader();
+    fr.onload = ev => {
+      const src = ev.target.result;
+      const lbl = g(lblId);
+      lbl.classList.add("done");
+      lbl.dataset.src = src;
+      lbl.innerHTML = `<img src="${src}"><span class="utxt">✓ ${name}</span>`;
+    };
+    fr.readAsDataURL(this.files[0]);
+  });
+}
+
+/* ══ VEHICLE GRID (label + FileReader, no reload) ══ */
+function buildGrid(){
+  const grid = g("vgrid");
+  grid.innerHTML = "";
+  vLabels.forEach((lbl, i) => {
+    const slot = document.createElement("div");
+    slot.className = "vslot";
+    slot.id = `vs-${i}`;
+    slot.innerHTML = `
+      <label for="vf-${i}">
+        <span style="font-size:20px">📷</span>
+        <span>${lbl}</span>
+      </label>
+    `;
+    grid.appendChild(slot);
+
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.id = `vf-${i}`;
+    inp.accept = "image/*";
+    inp.addEventListener("change", function(){
+      if (!this.files || !this.files.length) return;
+      const fr = new FileReader();
+      fr.onload = ev => {
+        const src = ev.target.result;
+        vDone[i] = true;
+        vData[i] = src;
+        const s = g(`vs-${i}`);
+        s.classList.add("done");
+        s.innerHTML = `<label for="vf-${i}"><img src="${src}"></label>`;
+        updVCount();
+      };
+      fr.readAsDataURL(this.files[0]);
+    });
+    grid.appendChild(inp);
+  });
+  updVCount();
+}
+function updVCount(){
+  const n = vDone.filter(Boolean).length;
+  g("v-lbl").textContent = `${n} / 6`;
+}
+function resetUploadUI(){
+  for (let i=0;i<6;i++){ vDone[i]=false; vData[i]=null; }
+  buildGrid();
+  ["lbl-license","lbl-criminal"].forEach(id => {
+    const lbl = g(id);
+    if (!lbl) return;
+    lbl.classList.remove("done");
+    delete lbl.dataset.src;
+    const isLic = id === "lbl-license";
+    const ico = isLic ? "🪪" : "📄";
+    const name = isLic ? "رخصة القيادة" : "عدم المحكومية";
+    lbl.innerHTML = `<span class="uico">${ico}</span><span class="utxt">${name}</span>`;
+  });
+  g("f-year").value = "";
+  g("f-alias").value = "";
+  g("up-err").style.display = "none";
+  // clear file inputs
+  ["fi-license","fi-criminal"].forEach(id=>{ const i=g(id); if(i) i.value=""; });
+}
+
+/* ══ SUBMIT UPLOAD ══ */
+function submitUpload(){
+  const uErr = g("up-err");
+  uErr.style.display = "none";
+
+  const year  = parseInt(g("f-year").value);
+  const alias = g("f-alias").value.trim();
+
+  if (!year || year < 2020){ showErr(uErr,"⛔ سنة الصنع يجب أن تكون 2020 أو أحدث"); return; }
+  if (!alias){ showErr(uErr,"⛔ يرجى إدخال alias أو رقم"); return; }
+
+  const lic  = g("lbl-license").dataset.src;
+  const crim = g("lbl-criminal").dataset.src;
+  if (!lic || !crim){ showErr(uErr,"⛔ يرجى رفع الرخصة وعدم المحكومية"); return; }
+
+  const vc = vDone.filter(Boolean).length;
+  if (vc < 6){ showErr(uErr,`⛔ يرجى رفع 6 صور للمركبة (تم: ${vc})`); return; }
+
+  const db = ls_get(SK_DRV) || {};
+  if (!curPhone || !db[curPhone]){ showErr(uErr,"الجلسة غير صالحة"); return; }
+
+  db[curPhone].profile = {
+    licenseSrc:    lic,
+    criminalSrc:   crim,
+    vehiclePhotos: vData.slice(),
+    year,
+    alias,
+    savedAt: Date.now(),
+  };
+  db[curPhone].verified = true;
+  db[curPhone].status   = "pending";
+  ls_set(SK_DRV, db);
+
+  alert("✅ تم حفظ البيانات. حسابك قيد المراجعة.");
+  doLogout();
+}
+
+/* ══ APPROVE DRIVER (test only) ══ */
+function approveTest(){
+  const phone = g("f-phone").value.trim();
+  if (!/^07\d{8}$/.test(phone)){
+    alert("اكتب رقم هاتف الكابتن (07xxxxxxxx) في حقل الهاتف ثم اضغط Approve");
+    return;
+  }
+  const db = ls_get(SK_DRV) || {};
+  if (!db[phone]){ alert("لا يوجد حساب بهذا الرقم"); return; }
+  db[phone].status = "approved";
+  ls_set(SK_DRV, db);
+  alert(`✅ تم اعتماد الحساب: ${db[phone].name}\nسجّل الدخول الآن.`);
+}
+
+/* ══ RIDES ══ */
+let ridesInterval = null;
+
+async function loadRides(){
+  try {
+    const res = await fetch("rides");
+    const data = await res.json();
+    const list = g("rides-list");
+    if (!data.length){
+      list.innerHTML = '<div id="no-rides">لا توجد رحلات متاحة حالياً</div>';
+      return;
+    }
+    list.innerHTML = data.map(r => `
+      <div class="ride-card">
+        <div class="ride-info">
+          <div class="ride-from">📍 ${r.from || "—"}</div>
+          <div class="ride-to">🏁 ${r.to || "—"}</div>
+          ${r.distance ? `<div class="ride-dist">${r.distance} كم</div>` : ""}
+        </div>
+        <button class="accept-btn" onclick="acceptRide(${r.id})">قبول</button>
+      </div>
+    `).join("");
+  } catch(e){ /* server not reachable */ }
+}
+
+async function acceptRide(id){
+  const ses = ls_get(SK_SES);
+  await fetch("accept-ride/" + id, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ driverId: ses ? ses.id : 1 })
+  });
+  loadRides();
+  loadMyRide();
+}
+
+async function loadMyRide(){
+  try {
+    const ses = ls_get(SK_SES);
+    const driverId = ses ? ses.id : 1;
+    const res = await fetch("driver-ride/" + driverId);
+    const ride = await res.json();
+    const sec = g("my-ride-section");
+    const card = g("my-ride-card");
+    if (!ride){ sec.style.display = "none"; return; }
+    sec.style.display = "block";
+    card.innerHTML = `
+      <div class="my-ride-card">
+        <div class="ride-info">
+          <div class="ride-from">📍 ${ride.from || "—"}</div>
+          <div class="ride-to">🏁 ${ride.to || "—"}</div>
+          ${ride.distance ? `<div class="ride-dist">${ride.distance} كم</div>` : ""}
+        </div>
+        <button class="end-btn" onclick="endRide(${ride.id})">إنهاء الرحلة</button>
+      </div>`;
+  } catch(e){}
+}
+
+async function endRide(id){
+  const res = await fetch("end-ride/" + id, { method: "POST" });
+  const ride = await res.json();
+  alert("السعر: " + (ride.price ?? "—") + " دينار");
+  g("my-ride-section").style.display = "none";
+  loadRides();
+}
+
+/* ══ MAP ACTIONS ══ */
+function toggleOnline(){
+  online = !online;
+  const btn = g("status-btn");
+  btn.textContent = online ? "🟢 Online" : "⚫ Offline";
+  btn.className   = online ? "online"   : "";
+  btn.id = "status-btn";
+  if (online){
+    loadRides();
+    loadMyRide();
+    ridesInterval = setInterval(() => { loadRides(); loadMyRide(); }, 5000);
+  } else {
+    clearInterval(ridesInterval);
+    g("rides-list").innerHTML = '<div id="no-rides">اضغط Online لعرض الرحلات</div>';
+  }
+}
+function askGps(){
+  const info = g("gps-info");
+  if (!navigator.geolocation){
+    info.style.display = "block";
+    info.style.color = "#ef4444";
+    info.textContent = "GPS غير مدعوم في هذا المتصفح";
+    return;
+  }
+  info.style.display = "block";
+  info.style.color = "#c9a227";
+  info.textContent = "📡 جاري تحديد الموقع...";
+  navigator.geolocation.getCurrentPosition(
+    p => {
+      info.style.color = "#22c55e";
+      info.textContent = `📍 ${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;
+    },
+    () => {
+      info.style.color = "#ef4444";
+      info.textContent = "تعذّر الحصول على الموقع";
+    }
+  );
+}
+</script>
+
+</body>
+</html>

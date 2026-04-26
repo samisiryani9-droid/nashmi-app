@@ -1,0 +1,12 @@
+{
+  "drivers": [
+    {
+      "id": 1777155722003,
+      "name": "حسام",
+      "phone": "0799000002",
+      "password": "test123",
+      "status": "approved"
+    }
+  ],
+  "rides": []
+}
